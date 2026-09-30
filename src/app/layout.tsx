@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google";
-import { identity } from "@/data/content";
+import { education, identity, links } from "@/data/content";
+import { SITE_URL } from "@/lib/site";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -17,21 +18,22 @@ const mono = IBM_Plex_Mono({
   display: "swap",
 });
 
-// Set NEXT_PUBLIC_SITE_URL (e.g. https://yourname.dev) once the domain is live.
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 const title = `${identity.name} — ${identity.role}`;
-const description = `${identity.intro[0]} ${identity.intro[1]}`;
+const description = identity.intro[0];
 
 export const metadata: Metadata = {
-  ...(siteUrl && { metadataBase: new URL(siteUrl), alternates: { canonical: "/" } }),
-  title,
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: `%s | ${identity.name}` },
   description,
   authors: [{ name: identity.name }],
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
+    url: "/",
     title,
     description,
     siteName: identity.name,
+    locale: "en_IN",
   },
   twitter: {
     card: "summary_large_image",
@@ -51,13 +53,31 @@ export const viewport: Viewport = {
 // allowed, and fall back to the static drawing if JS never takes over.
 const motionGate = `(function(){try{var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion');setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('motion')},2500)}catch(e){}})();`;
 
+// Person structured data. Fields are fixed — add nothing that isn't verified.
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: identity.name,
+  url: SITE_URL,
+  jobTitle: identity.role,
+  email: `mailto:${links.email}`,
+  alumniOf: { "@type": "CollegeOrUniversity", name: education.institution },
+  sameAs: [links.github, "https://www.linkedin.com/in/pavanlanka18"],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionGate }} />
       </head>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

@@ -39,7 +39,7 @@ export function CoverSheet() {
               <span className="block" data-hero-reveal="fill">
                 {first}
               </span>
-            </span>
+            </span>{" "}
             <span className="block overflow-hidden pb-[0.06em]">
               <span className="block pl-[0.6em] md:pl-[1.2em]" data-hero-reveal="fill">
                 {last}

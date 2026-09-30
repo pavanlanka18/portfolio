@@ -5,8 +5,13 @@ export const alt = `${identity.name} — ${identity.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// Blueprint palette: navy ground, pale-blue linework and type.
+const ground = "#0B2545";
+const ink = "#EAF2FB";
+
 export default function OpengraphImage() {
-  const line = "rgba(233,238,245,0.12)";
+  const minor = "rgba(234,242,251,0.08)";
+  const major = "rgba(234,242,251,0.18)";
   return new ImageResponse(
     (
       <div
@@ -14,26 +19,42 @@ export default function OpengraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: 72,
-          color: "#e9eef5",
-          backgroundColor: "#0d2140",
-          backgroundImage: `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`,
-          backgroundSize: "60px 60px",
+          padding: 40,
+          color: ink,
+          backgroundColor: ground,
+          backgroundImage: `linear-gradient(${major} 1px, transparent 1px), linear-gradient(90deg, ${major} 1px, transparent 1px), linear-gradient(${minor} 1px, transparent 1px), linear-gradient(90deg, ${minor} 1px, transparent 1px)`,
+          backgroundSize: "150px 150px, 150px 150px, 30px 30px, 30px 30px",
           fontFamily: "monospace",
         }}
       >
-        <div style={{ display: "flex", fontSize: 22, letterSpacing: 4 }}>01 — COVER SHEET</div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 132, fontWeight: 700, letterSpacing: -4, lineHeight: 1, fontFamily: "sans-serif" }}>
-            {identity.name}
-          </div>
-          <div style={{ display: "flex", fontSize: 30, marginTop: 28, color: "#8fb8ff" }}>
-            {`${identity.role} · ${identity.secondary}`}
+        <div
+          style={{
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            padding: 48,
+            border: `2px solid ${ink}`,
+          }}
+        >
+          <div style={{ display: "flex", fontSize: 24, letterSpacing: 6 }}>THE BLUEPRINT</div>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div
+              style={{
+                display: "flex",
+                fontSize: 128,
+                fontWeight: 700,
+                letterSpacing: -4,
+                lineHeight: 1,
+                fontFamily: "sans-serif",
+              }}
+            >
+              {identity.name}
+            </div>
+            <div style={{ display: "flex", height: 2, marginTop: 28, backgroundColor: ink }} />
+            <div style={{ display: "flex", fontSize: 32, marginTop: 24, letterSpacing: 2 }}>{identity.role}</div>
           </div>
         </div>
-        <div style={{ display: "flex", fontSize: 22, letterSpacing: 2 }}>{identity.tagline}</div>
       </div>
     ),
     size,
