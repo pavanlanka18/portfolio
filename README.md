@@ -2,11 +2,11 @@
 
 > Every idea starts as a line on paper.
 
-Personal portfolio of **Pavan Lanka**, Web Developer and AI enthusiast.
+Personal portfolio of **Pavan Lanka**, Full-Stack Developer & Creative Technologist.
 
 The site is designed as **"The Blueprint"**: a set of architectural working
 drawings that draft themselves in as you scroll — line, then structure, then
-fill, then label — until the last sheet resolves into a finished building.
+fill, then label.
 
 ![Cover sheet — light (drafting vellum)](docs/cover-light.png)
 
@@ -22,12 +22,11 @@ fill, then label — until the last sheet resolves into a finished building.
 | --- | --- | --- |
 | 01 | Cover Sheet | Name, role, intro and a drawing title block |
 | 02 | Site Plan | About |
-| 03 | Foundations | Education |
-| 04 | Structural Frame | Skills, drawn as columns on a shared beam |
-| 05 | Working Drawings | Projects — one drawing sheet each |
-| 06 | Specifications | Experience, written like a spec-book section |
-| 07 | Elevation | Reflection, with a building that draws as you scroll |
-| 08 | Sign-off | Contact and links |
+| 03 | Working Drawings | Three featured projects, then a compact archive |
+| 04 | Specifications | Experience, written like a spec-book section |
+| 05 | Structural Frame | Skills, drawn as columns on a shared beam |
+| 06 | Foundations | Education |
+| 07 | Sign-off | Contact and links |
 
 ## Tech stack
 
@@ -67,12 +66,14 @@ All content lives in one file: **[`src/data/content.ts`](src/data/content.ts)** 
 identity, links, about, education, skills, experience and projects. Components
 only handle presentation, so updating the site never means touching layout code.
 
-Anything not yet written is marked `[CONTENT REQUIRED]` and shown on the page in
-red "redline" markup, so gaps are visible rather than filled with placeholder copy.
+Project facts are checked against each repository. If something is not known,
+leave it out rather than adding placeholder copy.
 
-Projects already carry a fuller schema (problem, approach, architecture, stack,
-features, result, lesson, live demo, media) so the project sheets can grow later
-without a redesign. Only name, description and GitHub link render today.
+**Resume:** add a PDF at `public/resume.pdf` and rebuild. The download buttons on
+the cover and contact sheets appear on their own, and stay hidden without it.
+
+**Project screenshots** live in `src/assets/projects/` (1440 × 900 captures). Each
+featured project also has a `wire` list, the simplified layout that draws first.
 
 ## Project structure
 
@@ -88,7 +89,7 @@ src/
 │   ├── drafting/             Sheet, SheetHeading, DimensionLine primitives
 │   ├── motion/               DraftingMotion — the only animation code
 │   ├── navigation/           corner nav, mobile sheet index
-│   ├── hero/ about/ education/ skills/ projects/ experience/ elevation/ contact/
+│   ├── hero/ about/ education/ skills/ projects/ experience/ contact/
 │   └── ui/                   CAD-style crosshair (desktop only)
 └── data/
     └── content.ts            all site content
@@ -106,7 +107,7 @@ elements with data attributes, and a single client component
 | `.draft-line` / `data-rule` | SVG strokes / 1px CSS rules that draw in — the **line** |
 | `data-reveal` | Blocks that resolve in — the **structure** and **fill** |
 | `data-label` | Annotations that appear last — the **label** |
-| `data-scrub` | An SVG whose lines draw in step with the scroll position |
+| `data-project` | A draft group whose wireframe gives way to the real screenshot |
 
 Design decisions worth knowing:
 
@@ -115,7 +116,8 @@ Design decisions worth knowing:
   timeout fallback if the app never boots.
 - **Reduced motion.** With `prefers-reduced-motion`, smooth scrolling, draft-in
   animations and the crosshair are all disabled — the static drawing remains.
-- **Mobile.** Each group resolves in a single fade and the grid is lighter.
+- **Mobile.** Groups resolve in a single fade (project sheets keep their drawing
+  sequence) and the grid is lighter.
 - **Keyboard.** Reveals use opacity (never `visibility`), so every link stays
   focusable; focusing inside a not-yet-revealed group resolves it instantly.
 - **Crisp lines.** Rules that stretch with the layout are CSS, not SVG, so they

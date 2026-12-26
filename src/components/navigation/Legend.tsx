@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { identity, primaryNav, sheets } from "@/data/content";
+import { identity, primaryNav, sheetCount, sheets } from "@/data/content";
 
 /**
  * Navigation styled as a drawing's legend: a small corner
@@ -56,7 +56,7 @@ export function Legend() {
         <div className="mx-auto flex max-w-[1320px] items-center justify-between px-5 py-4 sm:px-8 md:px-12 md:py-5">
           <a
             href="#top"
-            className="label pointer-events-auto flex items-center gap-2 border border-rule bg-paper/85 px-3 py-2 backdrop-blur-sm transition-colors hover:border-accent hover:text-accent"
+            className="label pointer-events-auto flex min-h-11 items-center gap-2 border border-rule bg-paper px-3 py-2 transition-colors hover:border-accent hover:text-accent"
           >
             <span aria-hidden className="relative inline-block h-3 w-3">
               <span className="absolute inset-x-0 top-1/2 h-px bg-current" />
@@ -66,7 +66,7 @@ export function Legend() {
           </a>
 
           <nav aria-label="Primary" className="pointer-events-auto hidden md:block">
-            <ul className="flex border border-rule bg-paper/85 backdrop-blur-sm">
+            <ul className="flex border border-rule bg-paper">
               {primaryNav.map((item) => {
                 const isActive = `#${current}` === item.href;
                 return (
@@ -74,9 +74,9 @@ export function Legend() {
                     <a
                       href={item.href}
                       aria-current={isActive ? "true" : undefined}
-                      className={`label block px-4 py-2 transition-colors hover:text-accent ${isActive ? "text-accent" : ""}`}
+                      className={`label flex min-h-11 items-center px-5 text-[0.8125rem] transition-colors hover:text-accent ${isActive ? "text-accent" : ""}`}
                     >
-                      {item.label}
+                      <span className="draw-underline py-1">{item.label}</span>
                     </a>
                   </li>
                 );
@@ -87,7 +87,7 @@ export function Legend() {
           <button
             ref={toggleRef}
             type="button"
-            className="label pointer-events-auto border border-rule bg-paper/85 px-3 py-2 backdrop-blur-sm md:hidden"
+            className="label pointer-events-auto min-h-11 border border-rule bg-paper px-4 md:hidden"
             aria-expanded={open}
             aria-controls="sheet-index"
             onClick={() => setOpen((v) => !v)}
@@ -101,22 +101,23 @@ export function Legend() {
       <div
         id="sheet-index"
         hidden={!open}
-        className="fixed inset-0 z-40 bg-paper px-5 pb-10 pt-24 md:hidden"
+        data-lenis-prevent
+        className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-paper px-5 pb-8 pt-20 md:hidden"
       >
         <nav aria-label="Sheet index">
-          <p className="label mb-6 text-ink-soft">Index of drawings</p>
+          <p className="label mb-3 text-ink-soft">Index of drawings</p>
           <ol className="border-t border-rule">
             {sheets.map((s) => (
               <li key={s.id} className="border-b border-rule">
                 <a
                   href={`#${s.id}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-baseline gap-4 py-4"
+                  className="grid min-h-14 grid-cols-[2rem_1fr_auto] items-baseline gap-2 py-3"
                   aria-current={s.id === current ? "true" : undefined}
                 >
-                  <span className="label w-8 text-ink-soft">{s.no}</span>
-                  <span className={`text-2xl ${s.id === current ? "text-accent" : ""}`}>{s.label}</span>
-                  <span className="label ml-auto text-ink-soft">{s.name}</span>
+                  <span className="label text-ink-soft">{s.no}</span>
+                  <span className={`text-xl ${s.id === current ? "text-accent" : ""}`}>{s.label}</span>
+                  <span className="label text-right text-[0.6875rem] text-ink-soft">{s.name}</span>
                 </a>
               </li>
             ))}
@@ -127,9 +128,9 @@ export function Legend() {
       {/* Current sheet readout */}
       <p
         aria-hidden
-        className={`label pointer-events-none fixed bottom-5 left-5 z-30 hidden border border-rule bg-paper/85 px-3 py-2 text-ink-soft backdrop-blur-sm transition-opacity duration-300 md:block lg:left-8 ${current === "top" ? "opacity-0" : "opacity-100"}`}
+        className={`label pointer-events-none fixed bottom-5 left-5 z-30 hidden border border-rule bg-paper px-3 py-2 text-ink-soft transition-opacity duration-300 md:block lg:left-8 ${current === "top" ? "opacity-0" : "opacity-100"}`}
       >
-        Sheet {active.no} / {String(sheets.length).padStart(2, "0")} — {active.name}
+        Sheet {active.no} / {sheetCount} — {active.name}
       </p>
     </>
   );

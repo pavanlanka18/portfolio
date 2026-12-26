@@ -1,4 +1,4 @@
-import { sheet, sheets, type SheetId } from "@/data/content";
+import { sheet, sheetCount, type SheetId } from "@/data/content";
 
 /**
  * The opening mark for every sheet: a ruled line that drafts in, the sheet
@@ -15,14 +15,14 @@ export function SheetHeading({
 }) {
   const s = sheet(id);
   return (
-    <header className="mb-14 md:mb-20">
+    <header className="mb-12 md:mb-16">
       <DimensionLine className="text-rule" />
       <div className="mt-3 flex items-baseline justify-between gap-4 text-ink-soft">
         <p className="label" data-label>
           {s.no} — {s.name}
         </p>
         <p className="label hidden sm:block" data-label>
-          Sheet {s.no} of {String(sheets.length).padStart(2, "0")}
+          Sheet {s.no} of {sheetCount}
         </p>
       </div>
       <h2
@@ -68,17 +68,31 @@ export function Sheet({
       aria-labelledby={labelledBy}
       data-sheet={id}
       data-draft-group
-      className={`relative mx-auto w-full max-w-[1320px] scroll-mt-16 px-5 py-24 sm:px-8 md:px-12 md:py-36 ${className}`}
+      className={`relative mx-auto w-full max-w-[1320px] px-5 py-16 sm:px-8 md:px-12 md:py-24 ${className}`}
     >
       {children}
     </section>
   );
 }
 
-export function ContentRequired({ note }: { note: string }) {
+/** Corner registration marks for a drawing frame. The parent must be positioned. */
+export function RegistrationMarks() {
+  return ["-left-1.5 -top-1.5", "-right-1.5 -top-1.5", "-bottom-1.5 -left-1.5", "-bottom-1.5 -right-1.5"].map((at) => (
+    <span key={at} aria-hidden data-label className={`pointer-events-none absolute z-10 h-3 w-3 text-accent ${at}`}>
+      <span className="absolute inset-x-0 top-1/2 h-px bg-current" />
+      <span className="absolute inset-y-0 left-1/2 w-px bg-current" />
+    </span>
+  ));
+}
+
+/** Boundary lines that draw themselves around the parent, which must be positioned. */
+export function Boundary() {
   return (
-    <p className="content-required" data-reveal>
-      [CONTENT REQUIRED] — {note}
-    </p>
+    <span aria-hidden className="pointer-events-none absolute inset-0 z-10 text-ink/60">
+      <span data-rule className="absolute inset-x-0 top-0 h-px origin-left bg-current" />
+      <span data-rule="y" className="absolute inset-y-0 right-0 w-px origin-top bg-current" />
+      <span data-rule className="absolute inset-x-0 bottom-0 h-px origin-right bg-current" />
+      <span data-rule="y" className="absolute inset-y-0 left-0 w-px origin-bottom bg-current" />
+    </span>
   );
 }

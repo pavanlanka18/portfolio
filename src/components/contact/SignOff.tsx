@@ -1,49 +1,72 @@
-import { identity, links } from "@/data/content";
-import { Sheet, SheetHeading } from "@/components/drafting/SheetHeading";
+import { identity, links, sheetCount } from "@/data/content";
+import { resumeHref } from "@/lib/resume";
+import { Boundary, RegistrationMarks, Sheet, SheetHeading } from "@/components/drafting/SheetHeading";
+import { CopyEmail } from "./CopyEmail";
 
-/** 08 — SIGN-OFF (Contact / links / credits). */
+/** 07 — SIGN-OFF (Contact). The set closes with a signed title block. */
 export function SignOff() {
-  const year = new Date().getFullYear();
-  const channels = [
-    { k: "Email", v: links.email, href: `mailto:${links.email}`, external: false },
-    { k: "GitHub", v: links.github.replace(/^https?:\/\//, ""), href: links.github, external: true },
-    { k: "LinkedIn", v: links.linkedin.replace(/^https?:\/\//, ""), href: links.linkedin, external: true },
+  const signOff: [string, string][] = [
+    ["Drawn by", identity.name],
+    ["Built with", "Next.js, GSAP, Lenis"],
+    ["Sheet", `${sheetCount} / ${sheetCount}`],
+    ["Status", `Issued ${new Date().getFullYear()}`],
   ];
 
   return (
-    <Sheet id="contact" labelledBy="contact-title" className="pb-10 md:pb-12">
+    <Sheet id="contact" labelledBy="contact-title" className="pb-8 md:pb-12">
       <SheetHeading id="contact" title="Contact" headingId="contact-title" />
 
       <p className="max-w-3xl text-[clamp(1.75rem,3.6vw,3rem)] leading-[1.15]" data-reveal>
         Have an idea on paper? Let&apos;s draw the next line together.
       </p>
 
-      <ul className="mt-14 border-t border-rule md:mt-20">
-        {channels.map((c) => (
-          <li key={c.k} className="border-b border-rule" data-reveal>
-            <a
-              href={c.href}
-              {...(c.external && { target: "_blank", rel: "noreferrer" })}
-              className="group grid grid-cols-[6rem_1fr_auto] items-baseline gap-4 py-6 transition-colors hover:text-accent md:grid-cols-[10rem_1fr_auto] md:py-8"
-            >
-              <span className="label text-ink-soft group-hover:text-accent">{c.k}</span>
-              <span className="break-all text-xl md:text-3xl">{c.v}</span>
-              <span aria-hidden className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1">
-                ↗
-              </span>
-              {c.external && <span className="sr-only">(opens in a new tab)</span>}
+      <div className="mt-12 md:mt-16" data-reveal>
+        <a
+          href={`mailto:${links.email}`}
+          className="group inline-block py-2 text-[clamp(1.375rem,5.2vw,4rem)] font-medium leading-tight tracking-tight text-accent [overflow-wrap:anywhere]"
+        >
+          <span className="draw-underline pb-1">{links.email}</span>
+        </a>
+        <div className="mt-6 flex flex-wrap gap-4">
+          <CopyEmail email={links.email} />
+          <a href={links.github} target="_blank" rel="noreferrer" className="control">
+            GitHub <span aria-hidden>↗</span>
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+          <a href={links.linkedin} target="_blank" rel="noreferrer" className="control">
+            LinkedIn <span aria-hidden>↗</span>
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+          {resumeHref && (
+            <a href={resumeHref} download className="control">
+              Download Resume <span aria-hidden>↓</span>
             </a>
-          </li>
-        ))}
-      </ul>
+          )}
+        </div>
+      </div>
 
-      <footer className="mt-24 flex flex-col gap-3 text-ink-soft sm:flex-row sm:justify-between md:mt-36">
-        <p className="label" data-label>
-          © {year} {identity.name}
-        </p>
-        <p className="label" data-label>
-          Built with Next.js, GSAP &amp; Lenis
-        </p>
+      <footer data-draft-group className="relative mt-20 bg-paper md:mt-32">
+        <Boundary />
+        <RegistrationMarks />
+        <div className="flex flex-wrap items-end justify-between gap-6 p-6 md:p-8">
+          <p className="display text-[clamp(2.5rem,8vw,6rem)]" data-reveal>
+            {identity.name}
+          </p>
+          <a href="#top" className="control" data-reveal>
+            Back to top <span aria-hidden>↑</span>
+          </a>
+        </div>
+        <dl className="grid grid-cols-2 border-t border-rule md:grid-cols-4" data-reveal>
+          {signOff.map(([k, v]) => (
+            <div
+              key={k}
+              className="border-rule p-4 even:border-l max-md:nth-[n+3]:border-t md:px-8 md:not-first:border-l"
+            >
+              <dt className="label text-ink-soft">{k}</dt>
+              <dd className="mt-1 font-mono text-[0.8125rem]">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </footer>
     </Sheet>
   );

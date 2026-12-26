@@ -9,12 +9,11 @@
   --paper: #f1ede3;
   --paper-2: #e7e2d4;
   --ink: #16202e;
-  --ink-soft: #4a5566;
-  --grid-minor: rgb(22 32 46 / 0.06);
-  --grid-major: rgb(22 32 46 / 0.11);
+  --ink-soft: #3d4858;
+  --grid-minor: rgb(22 32 46 / 0.039);
+  --grid-major: rgb(22 32 46 / 0.094);
   --rule: rgb(22 32 46 / 0.22);
   --accent: #1f4fa3;
-  --redline: #b3402a;
   color-scheme: light;
 }
 
@@ -23,13 +22,12 @@
     --paper: #0d2140;
     --paper-2: #11294d;
     --ink: #e9eef5;
-    --ink-soft: #a9b8cc;
-    --grid-minor: rgb(233 238 245 / 0.05);
-    --grid-major: rgb(233 238 245 / 0.1);
+    --ink-soft: #b9c6d8;
+    --grid-minor: rgb(233 238 245 / 0.033);
+    --grid-major: rgb(233 238 245 / 0.085);
     --rule: rgb(233 238 245 / 0.24);
     --accent: #8fb8ff;
-    --redline: #ff9a7a;
-    color-scheme: dark;
+      color-scheme: dark;
   }
 }
 
@@ -40,7 +38,6 @@
   --color-ink-soft: var(--ink-soft);
   --color-rule: var(--rule);
   --color-accent: var(--accent);
-  --color-redline: var(--redline);
   --font-sans: var(--font-display);
   --font-mono: var(--font-plex-mono);
 }
@@ -92,9 +89,9 @@ body {
 /* ---------- Typography helpers ---------- */
 @utility label {
   font-family: var(--font-plex-mono), ui-monospace, monospace;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.4;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -104,12 +101,51 @@ body {
   line-height: 0.92;
 }
 
+/* ---------- Controls ---------- */
+/* A drawing control: thin border, square corners, mono label, 44px target. */
+@utility control {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 60%, transparent);
+  background-color: var(--paper);
+  padding: 0.5rem 1.25rem;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    color 200ms,
+    border-color 200ms,
+    background-color 200ms;
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background-color: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  }
+}
+
+/* An underline that draws from the left on hover, and stays for the active item. */
+@utility draw-underline {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size 250ms ease-out,
+    color 200ms;
+  &:hover,
+  a:hover > &,
+  [aria-current="true"] > & {
+    background-size: 100% 1px;
+  }
+}
+
 /* ---------- Linework ---------- */
 /* Every drafted stroke uses pathLength="1" so a single dash can draw it in. */
 .draft-line {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1;
+  stroke-width: var(--stroke, 1);
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
 }
@@ -122,22 +158,13 @@ body {
   );
 }
 
-/* Redline markup for missing content. */
-.content-required {
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
-  color: var(--redline);
-  border: 1px dashed currentColor;
-  padding: 0.75rem 1rem;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
-}
-
 /* ---------- Motion gate ----------
    `motion` is set by an inline script before paint when the visitor allows
    motion. It pre-hides only the hero so it can draft in without a flash; a
    timeout in that script removes it if the JS never boots. */
 /* opacity, not visibility, so hidden-for-now links stay keyboard-focusable */
-html.motion [data-hero-reveal] {
+html.motion [data-hero-reveal],
+html.motion:not(.motion-ready) [data-hero] :is(.draft-line, [data-rule]) {
   opacity: 0;
 }
 

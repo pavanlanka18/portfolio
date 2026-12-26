@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google";
-import { education, identity, links } from "@/data/content";
+import { education, identity, links, seo } from "@/data/content";
 import { SITE_URL } from "@/lib/site";
 import "lenis/dist/lenis.css";
 import "./globals.css";
@@ -18,8 +18,8 @@ const mono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const title = `${identity.name} — ${identity.role}`;
-const description = identity.intro[0];
+const title = `${identity.name} — ${seo.role}`;
+const description = seo.description;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -59,7 +59,7 @@ const personJsonLd = {
   "@type": "Person",
   name: identity.name,
   url: SITE_URL,
-  jobTitle: identity.role,
+  jobTitle: seo.role,
   email: `mailto:${links.email}`,
   alumniOf: { "@type": "CollegeOrUniversity", name: education.institution },
   sameAs: [links.github, "https://www.linkedin.com/in/pavanlanka18"],

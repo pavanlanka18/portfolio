@@ -18,7 +18,8 @@ gsap.registerPlugin(ScrollTrigger);
  *                            (data-rule="y" for vertical ones)
  *     [data-reveal]          blocks that resolve in      — STRUCTURE / FILL
  *     [data-label]           annotations that appear last — LABEL
- *   [data-scrub]             an SVG whose lines draw as you scroll through it
+ *   [data-project]           a draft group whose [data-wire] sketch gives way to its [data-shot]
+ *   [data-depth]             hero layers that drift this many px with the pointer
  *
  * Without JS, or with prefers-reduced-motion, everything is simply rendered
  * in its resolved state.
@@ -46,15 +47,21 @@ export function DraftingMotion() {
         gsap.ticker.add(tick);
         gsap.ticker.lagSmoothing(0);
 
-        draftHero(desktop);
+        const ac = new AbortController();
+        const { signal } = ac;
+        draftHero();
+        if (matchMedia("(pointer: fine)").matches) parallax(signal);
         document
           .querySelectorAll<HTMLElement>("[data-draft-group]")
-          .forEach((group) => draftGroup(group, desktop));
-        document.querySelectorAll<SVGElement>("[data-scrub]").forEach(scrubDrawing);
+          .forEach((group) => draftGroup(group, desktop, signal));
+
+        // Opening case notes changes the page height, so re-measure every trigger below.
+        document.addEventListener("toggle", () => ScrollTrigger.refresh(), { capture: true, signal });
 
         root.classList.add("motion-ready");
 
         return () => {
+          ac.abort();
           gsap.ticker.remove(tick);
           lenis.destroy();
         };
@@ -67,12 +74,12 @@ export function DraftingMotion() {
   return null;
 }
 
-/** Elements that belong to `group` and not to a nested group or scrub drawing. */
+/** Elements that belong to `group` and not to a nested group or project wireframe. */
 function own<T extends Element>(group: Element, selector: string): T[] {
   return Array.from(group.querySelectorAll<T>(selector)).filter(
     (el) =>
       el.parentElement?.closest("[data-draft-group], [data-hero]") === group &&
-      !el.closest("[data-scrub]"),
+      !el.closest("[data-wire]"),
   );
 }
 
@@ -89,46 +96,57 @@ function drawLines(tl: gsap.core.Timeline, scope: Element, duration: number) {
   return strokes.length + rules.length > 0;
 }
 
-function draftHero(desktop: boolean) {
+/** Everything readable is in place within about a second; only linework runs longer. */
+function draftHero() {
   const hero = document.querySelector<HTMLElement>("[data-hero]");
   if (!hero) return;
 
-  const structure = hero.querySelectorAll('[data-hero-reveal="structure"]');
-  const fill = hero.querySelectorAll('[data-hero-reveal="fill"]');
-  const labels = hero.querySelectorAll('[data-hero-reveal="label"]');
-
-  if (!desktop) {
-    // Single resolve step on small screens.
-    gsap.fromTo(
-      [structure, fill, labels],
-      { opacity: 0 },
-      { opacity: 1, duration: 0.8, ease: "power1.out" },
-    );
-    return;
-  }
+  const step = (name: string) => hero.querySelectorAll(`[data-hero-reveal="${name}"]`);
 
   const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-  // line
-  drawLines(tl, hero, 1.3);
-  tl
-    // structure
-    .fromTo(structure, { opacity: 0 }, { opacity: 1, duration: 0.6, stagger: 0.08 }, "-=0.7")
-    // fill
+  drawLines(tl, hero, 1.1);
+  tl.fromTo(step("structure"), { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.05 }, 0.2)
     .fromTo(
-      fill,
+      step("fill"),
       { opacity: 0, yPercent: 105 },
-      { opacity: 1, yPercent: 0, duration: 1, stagger: 0.1 },
-      "-=0.4",
+      { opacity: 1, yPercent: 0, duration: 0.7, stagger: 0.08 },
+      0.1,
     )
-    // label
-    .fromTo(labels, { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.05 }, "-=0.5");
+    .fromTo(step("label"), { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.03 }, 0.3);
 }
 
-function draftGroup(group: HTMLElement, desktop: boolean) {
+function parallax(signal: AbortSignal) {
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  if (!hero) return;
+  const layers = Array.from(hero.querySelectorAll<SVGElement>("[data-depth]"), (el) => ({
+    depth: Number(el.dataset.depth),
+    x: gsap.quickTo(el, "x", { duration: 0.6, ease: "power2.out" }),
+    y: gsap.quickTo(el, "y", { duration: 0.6, ease: "power2.out" }),
+  }));
+  hero.addEventListener(
+    "pointermove",
+    (e) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      for (const l of layers) {
+        l.x(nx * l.depth);
+        l.y(ny * l.depth);
+      }
+    },
+    { passive: true, signal },
+  );
+}
+
+function draftGroup(group: HTMLElement, desktop: boolean, signal: AbortSignal) {
   const reveals = own<HTMLElement>(group, "[data-reveal]");
   const labels = own<HTMLElement>(group, "[data-label]");
 
   const trigger = { trigger: group, start: "top 78%", once: true };
+
+  if (group.hasAttribute("data-project")) {
+    draftProject(group, trigger, reveals, labels, signal);
+    return;
+  }
 
   if (!desktop) {
     const targets = [...reveals, ...labels];
@@ -138,7 +156,7 @@ function draftGroup(group: HTMLElement, desktop: boolean) {
         { opacity: 0 },
         { opacity: 1, duration: 0.6, ease: "power1.out", scrollTrigger: trigger },
       );
-      resolveOnFocus(group, tween);
+      resolveOnFocus(group, tween, signal);
     }
     return;
   }
@@ -153,31 +171,48 @@ function draftGroup(group: HTMLElement, desktop: boolean) {
     tl.fromTo(
       reveals,
       { opacity: 0, y: 24 },
-      { opacity: 1, y: 0, duration: 0.8, stagger: 0.08 },
+      { opacity: 1, y: 0, duration: 0.6, stagger: 0.05 },
       hasLines ? 0.35 : 0,
     );
   }
   if (labels.length) {
     tl.fromTo(labels, { opacity: 0 }, { opacity: 1, duration: 0.45, stagger: 0.03 }, "-=0.45");
   }
-  resolveOnFocus(group, tl);
+  resolveOnFocus(group, tl, signal);
+}
+
+/** Boundary → marks → wireframe → real screen, with the text settling in alongside. */
+function draftProject(
+  group: HTMLElement,
+  trigger: ScrollTrigger.Vars,
+  reveals: HTMLElement[],
+  labels: HTMLElement[],
+  signal: AbortSignal,
+) {
+  const wire = group.querySelector("[data-wire]");
+  const shot = group.querySelector("[data-shot]");
+  if (!wire || !shot) return;
+
+  const tl = gsap.timeline({ scrollTrigger: trigger, defaults: { ease: "power3.out" } });
+  drawLines(tl, group, 0.6);
+  tl.fromTo(labels, { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.03 }, 0.3)
+    .fromTo(
+      wire.querySelectorAll(".draft-line"),
+      { strokeDashoffset: 1 },
+      { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut", stagger: 0.03 },
+      0.2,
+    )
+    .fromTo(
+      shot,
+      { clipPath: "inset(0% 100% 0% 0%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power2.inOut" },
+      0.9,
+    )
+    .fromTo(reveals, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.05 }, 0.4);
+  resolveOnFocus(group, tl, signal);
 }
 
 /** Keyboard focus must never land on something still waiting to draft in. */
-function resolveOnFocus(group: HTMLElement, anim: gsap.core.Animation) {
-  group.addEventListener("focusin", () => anim.progress(1), { once: true });
-}
-
-function scrubDrawing(svg: SVGElement) {
-  const lines = svg.querySelectorAll(".draft-line");
-  gsap.fromTo(
-    lines,
-    { strokeDashoffset: 1 },
-    {
-      strokeDashoffset: 0,
-      ease: "none",
-      stagger: 0.08,
-      scrollTrigger: { trigger: svg, start: "top 85%", end: "bottom 55%", scrub: 0.6 },
-    },
-  );
+function resolveOnFocus(group: HTMLElement, anim: gsap.core.Animation, signal: AbortSignal) {
+  group.addEventListener("focusin", () => anim.progress(1), { once: true, signal });
 }

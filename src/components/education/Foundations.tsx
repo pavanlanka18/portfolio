@@ -1,45 +1,36 @@
 import { education } from "@/data/content";
 import { Sheet, SheetHeading } from "@/components/drafting/SheetHeading";
 
-/** 03 — FOUNDATIONS (Education). Drawn as a footing section: what everything rests on. */
+/** 06 — FOUNDATIONS (Education). A title block standing on its footing: what everything rests on. */
 export function Foundations() {
-  const rows: [string, string][] = [
-    ["Degree", education.degree],
-    ["Discipline", education.discipline],
-    ["Institution", education.institution],
-    ["University", education.university],
-  ];
-
   return (
     <Sheet id="foundations" labelledBy="foundations-title">
       <SheetHeading id="foundations" title="Education" headingId="foundations-title" />
 
-      <div className="grid items-end gap-12 md:grid-cols-12">
-        <div className="md:col-span-7">
-          <p className="display text-[clamp(3.5rem,12vw,9rem)] text-accent" data-reveal>
-            {education.degree}
-          </p>
-          <p className="mt-4 text-2xl md:text-3xl" data-reveal>
-            {education.discipline}
-          </p>
+      <dl className="mx-auto grid border border-b-0 border-rule bg-paper md:w-[92%] md:grid-cols-12" data-reveal>
+        <div className="border-b border-rule p-6 md:col-span-7 md:row-span-2 md:border-b-0 md:border-r md:p-8">
+          <dt className="label text-ink-soft">Degree</dt>
+          <dd className="mt-4">
+            <span className="display block text-[clamp(3rem,8vw,5.5rem)] text-accent">{education.degree}</span>
+            <span className="mt-4 block text-xl md:text-2xl">{education.discipline}</span>
+          </dd>
         </div>
-
-        <dl className="border-t border-rule md:col-span-5">
-          {rows.map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[8rem_1fr] gap-4 border-b border-rule py-4" data-reveal>
-              <dt className="label pt-1 text-ink-soft">{k}</dt>
-              <dd className="text-lg">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+        <div className="border-b border-rule p-6 md:col-span-5 md:p-8">
+          <dt className="label text-ink-soft">Institution</dt>
+          <dd className="mt-2 text-xl">{education.institution}</dd>
+        </div>
+        <div className="p-6 md:col-span-5 md:p-8">
+          <dt className="label text-ink-soft">University</dt>
+          <dd className="mt-2 text-xl">{education.university}</dd>
+        </div>
+      </dl>
 
       {/* Footing section: ground line, hatched footing, base slab. */}
-      <figure aria-hidden className="mt-16 md:mt-24">
+      <figure aria-hidden>
         <span data-rule className="block h-px w-full origin-left bg-ink/60" />
-        <div className="mx-[12%] h-12 border-x border-b border-rule hatch md:h-16" data-reveal />
-        <div className="mx-[4%] h-5 border-x border-b border-rule" data-reveal />
-        <p className="label mt-6 text-ink-soft" data-label>
+        <div className="mx-[12%] h-10 border-x border-b border-rule hatch" data-reveal />
+        <div className="mx-[8%] h-4 border-x border-b border-rule" data-reveal />
+        <p className="label mt-4 text-ink-soft" data-label>
           Section A–A · Foundations
         </p>
       </figure>

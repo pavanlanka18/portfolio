@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
-import { identity } from "@/data/content";
+import { identity, seo } from "@/data/content";
 
-export const alt = `${identity.name} — ${identity.role}`;
+export const alt = `${identity.name} — ${seo.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -52,7 +52,7 @@ export default function OpengraphImage() {
               {identity.name}
             </div>
             <div style={{ display: "flex", height: 2, marginTop: 28, backgroundColor: ink }} />
-            <div style={{ display: "flex", fontSize: 32, marginTop: 24, letterSpacing: 2 }}>{identity.role}</div>
+            <div style={{ display: "flex", fontSize: 32, marginTop: 24, letterSpacing: 2 }}>{seo.role}</div>
           </div>
         </div>
       </div>
